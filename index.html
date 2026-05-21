@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بغداد ميوزك - Baghdad Music | صوت احترافي</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* خلفية مستوحاة من بغداد */
+        .baghdad-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a0a 50%, #0d0a0a 100%);
+        }
+
+        /* زخارف مستوحاة من الطابع العراقي */
+        .pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="none" stroke="%23ff3333" stroke-width="1" d="M20,20 L80,20 M20,40 L80,40 M20,60 L80,60 M20,80 L80,80 M40,20 L40,80 M60,20 L60,80"/><circle cx="50" cy="50" r="15" fill="none" stroke="%23ff3333" stroke-width="1"/></svg>');
+            background-repeat: repeat;
+        }
+
+        /* إيكولايزر أحمر */
+        .equalizer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 150px;
+            z-index: -1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 6px;
+            opacity: 0.3;
+        }
+
+        .bar {
+            width: 6px;
+            background: linear-gradient(180deg, #ff4444, #cc0000);
+            border-radius: 3px;
+            animation: bounce 0.6s infinite ease alternate;
+        }
+
+        @keyframes bounce {
+            0% { height: 15px; }
+            100% { height: 90px; }
+        }
+
+        /* هيدر */
+        .header {
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(20px);
+            padding: 20px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 68, 68, 0.3);
+            transition: all 0.3s;
+        }
+
+        .header.scrolled {
+            background: rgba(0, 0, 0, 0.95);
+            padding: 12px 0;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 30px;
+        }
+
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .logo i {
+            color: #ff4444;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { text-shadow: 0 0 5px #ff4444; }
+            50% { text-shadow: 0 0 20px #ff4444; }
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #ff4444, #cc0000);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* هيرو */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-content h1 {
+            font-size: 70px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ff4444, #cc0000, #ff4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 0.8s;
+        }
+
+        .hero-content p {
+            font-size: 24px;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            animation: fadeInUp 0.8s 0.2s both;
+        }
+
+        .sound-quality {
+            background: rgba(255, 68, 68, 0.15);
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 60px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 68, 68, 0.3);
+            backdrop-filter: blur(5px);
+            animation: fadeInUp 0.8s 0.3s both;
+        }
+
+        .sound-quality i {
+            color: #ff4444;
+            margin-left: 10px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* زر الإضافة */
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            padding: 18px 45px;
+            border-radius: 60px;
+            text-decoration: none;
+            color: white;
+            font-size: 22px;
+            font-weight: 700;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(255, 68, 68, 0.3);
+            animation: fadeInUp 0.8s 0.4s both;
+        }
+
+        .btn-add:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 68, 68, 0.5);
+        }
+
+        /* مميزات الصوت الاحترافي */
+        .features-section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, #ff4444, #cc0000);
+            position: absolute;
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 35px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 68, 68, 0.2);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255, 68, 68, 0.1);
+            border-color: rgba(255, 68, 68, 0.5);
+        }
+
+        .feature-card i {
+            font-size: 55px;
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        /* مشغل تجريبي */
+        .music-player {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 40px;
+            margin: 60px 0;
+            border: 1px solid rgba(255, 68, 68, 0.3);
+        }
+
+        .cover-art {
+            width: 150px;
+            height: 150px;
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            border-radius: 20px;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: rotate 10s linear infinite;
+            animation-play-state: paused;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .cover-art i {
+            font-size: 60px;
+            color: white;
+        }
+
+        .player-controls {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .control-btn {
+            background: rgba(255, 68, 68, 0.2);
+            border: 1px solid rgba(255, 68, 68, 0.5);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: #ff4444;
+            transform: scale(1.1);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+
+        .progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff4444, #cc0000);
+            border-radius: 5px;
+        }
+
+        /* المصادر */
+        .sources {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 40px 0;
+        }
+
+        .source-badge {
+            background: rgba(255, 68, 68, 0.15);
+            padding: 12px 25px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            border: 1px solid rgba(255, 68, 68, 0.3);
+        }
+
+        /* معلومات الصوت الاحترافي */
+        .sound-info {
+            background: linear-gradient(135deg, rgba(255, 68, 68, 0.1), rgba(204, 0, 0, 0.1));
+            border-radius: 25px;
+            padding: 40px;
+            margin: 60px 0;
+            text-align: center;
+            border: 1px solid rgba(255, 68, 68, 0.3);
+        }
+
+        .sound-info h3 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #ff4444;
+        }
+
+        .sound-info p {
+            font-size: 20px;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .sound-stats {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .sound-stat {
+            text-align: center;
+        }
+
+        .sound-stat .number {
+            font-size: 36px;
+            font-weight: 800;
+            color: #ff4444;
+        }
+
+        /* الأوامر */
+        .commands-section {
+            padding: 60px 0;
+        }
+
+        .commands-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .cmd {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 68, 68, 0.1);
+        }
+
+        .cmd:hover {
+            background: rgba(255, 68, 68, 0.15);
+            transform: translateX(5px);
+            border-color: rgba(255, 68, 68, 0.3);
+        }
+
+        .cmd-prefix {
+            background: #cc0000;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .cmd-icon {
+            font-size: 24px;
+            color: #ff4444;
+        }
+
+        /* فوتر */
+        .footer {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 50px 0 30px;
+            margin-top: 60px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 68, 68, 0.3);
+        }
+
+        /* مودال */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a0a0a, #0d0a0a);
+            padding: 50px;
+            border-radius: 30px;
+            text-align: center;
+            max-width: 450px;
+            border: 1px solid rgba(255, 68, 68, 0.5);
+        }
+
+        .modal-content i {
+            font-size: 70px;
+            color: #ff4444;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            border: none;
+            padding: 12px 35px;
+            border-radius: 40px;
+            color: white;
+            font-size: 18px;
+            margin-top: 25px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 40px; }
+            .nav-links { display: none; }
+            .btn-add { font-size: 18px; padding: 14px 30px; }
+            .section-title { font-size: 32px; }
+            .sound-info p { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="baghdad-bg"></div>
+    <div class="pattern"></div>
+    <div class="equalizer" id="equalizer"></div>
+    
+    <header class="header" id="header">
+        <div class="container">
+            <nav class="nav">
+                <div class="logo">
+                    <i class="fas fa-mosque"></i>
+                    <span>بغداد <span style="color:white;">ميوزك</span></span>
+                </div>
+                <div class="nav-links">
+                    <a href="#home">الرئيسية</a>
+                    <a href="#features">المميزات</a>
+                    <a href="#sound">الصوت</a>
+                    <a href="#commands">الأوامر</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <div class="sound-quality">
+                        <i class="fas fa-microphone-alt"></i>
+                        صوت احترافي • جودة استوديو
+                    </div>
+                    <h1>🎵 بغداد ميوزك 🎵</h1>
+                    <p>صوت احترافي • نقاء لا مثيل له • تجربة فريدة</p>
+                    <a href="#" class="btn-add" id="addBotBtn">
+                        <i class="fab fa-discord"></i>
+                        إضافة البوت إلى السيرفر
+                        <i class="fas fa-headphones"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            <section id="features" class="features-section">
+                <h2 class="section-title">🎧 مميزات الصوت الاحترافي</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-waveform"></i>
+                        <h3>جودة استوديو</h3>
+                        <p>صوت نقي بدقة 320kbps مع تقنيات معالجة صوتية متقدمة</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-soundcloud"></i>
+                        <h3>دعم متعدد</h3>
+                        <p>YouTube, Spotify, SoundCloud, Apple Music</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-sliders-h"></i>
+                        <h3>تحكم كامل بالصوت</h3>
+                        <p>مضخم صوت، إيكولايزر، باس، وثلاثي أبعاد</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- مشغل تجريبي -->
+            <div class="music-player">
+                <div class="cover-art" id="coverArt">
+                    <i class="fas fa-music"></i>
+                </div>
+                <h3 style="text-align:center;">بغداد ميوزك - صوت احترافي</h3>
+                <div class="player-controls">
+                    <button class="control-btn" id="playPauseBtn"><i class="fas fa-play"></i></button>
+                </div>
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                <div class="sources">
+                    <div class="source-badge"><i class="fab fa-youtube"></i> YouTube</div>
+                    <div class="source-badge"><i class="fab fa-spotify"></i> Spotify</div>
+                    <div class="source-badge"><i class="fab fa-soundcloud"></i> SoundCloud</div>
+                </div>
+            </div>
+
+            <!-- قسم الصوت الاحترافي -->
+            <section id="sound" class="sound-info">
+                <h3><i class="fas fa-ear-listen"></i> صوت احترافي</h3>
+                <p>جودة صوت أسطورية بتقنية Hi-Fi • دعم تنسيقات FLAC و WAV • صوت ثلاثي الأبعاد • تقنية عزل الضوضاء • مضخم صوت ذكي • نقاء يليق باسم بغداد</p>
+                <div class="sound-stats">
+                    <div class="sound-stat">
+                        <div class="number">320kbps</div>
+                        <div>جودة الصوت</div>
+                    </div>
+                    <div class="sound-stat">
+                        <div class="number">Hi-Fi</div>
+                        <div>تقنية الصوت</div>
+                    </div>
+                    <div class="sound-stat">
+                        <div class="number">7.1</div>
+                        <div>صوت محيطي</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="commands" class="commands-section">
+                <h2 class="section-title">🎼 أوامر بغداد ميوزك</h2>
+                <div class="commands-grid">
+                    <div class="cmd"><i class="fas fa-play cmd-icon"></i><span class="cmd-prefix">/play</span><span class="cmd-desc">تشغيل بصوت احترافي</span></div>
+                    <div class="cmd"><i class="fas fa-pause cmd-icon"></i><span class="cmd-prefix">/pause</span><span class="cmd-desc">إيقاف مؤقت</span></div>
+                    <div class="cmd"><i class="fas fa-step-forward cmd-icon"></i><span class="cmd-prefix">/skip</span><span class="cmd-desc">تخطي الأغنية</span></div>
+                    <div class="cmd"><i class="fas fa-stop cmd-icon"></i><span class="cmd-prefix">/stop</span><span class="cmd-desc">إيقاف التشغيل</span></div>
+                    <div class="cmd"><i class="fas fa-volume-up cmd-icon"></i><span class="cmd-prefix">/volume</span><span class="cmd-desc">التحكم بالصوت</span></div>
+                    <div class="cmd"><i class="fas fa-equalizer cmd-icon"></i><span class="cmd-prefix">/eq</span><span class="cmd-desc">إعدادات الإيكولايزر</span></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>🎵 بغداد ميوزك | صوت احترافي بجودة استوديو 🎵</p>
+            <p style="margin-top: 15px; font-size: 14px; opacity: 0.7;">© 2024 جميع الحقوق محفوظة - بغداد ميوزك</p>
+        </div>
+    </footer>
+
+    <div class="modal" id="inviteModal">
+        <div class="modal-content">
+            <i class="fas fa-mosque"></i>
+            <h2>🎵 بغداد ميوزك</h2>
+            <p>صوت احترافي ينتظر سيرفرك</p>
+            <button class="close-modal" onclick="closeModal()">تم</button>
+        </div>
+    </div>
+
+    <script>
+        // إيكولايزر متحرك
+        const eq = document.getElementById('equalizer');
+        for (let i = 0; i < 35; i++) {
+            const bar = document.createElement('div');
+            bar.classList.add('bar');
+            bar.style.height = Math.random() * 70 + 15 + 'px';
+            bar.style.animationDelay = Math.random() * 0.5 + 's';
+            bar.style.animationDuration = Math.random() * 0.4 + 0.3 + 's';
+            eq.appendChild(bar);
+        }
+
+        // مشغل بسيط
+        let isPlaying = false;
+        let progress = 0;
+        let interval;
+        const playBtn = document.getElementById('playPauseBtn');
+        const progressEl = document.getElementById('progress');
+        const progressBar = document.getElementById('progressBar');
+        const coverArt = document.getElementById('coverArt');
+
+        playBtn.addEventListener('click', () => {
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+                coverArt.style.animationPlayState = 'running';
+                interval = setInterval(() => {
+                    if (progress < 100) {
+                        progress += 1;
+                        progressEl.style.width = progress + '%';
+                    } else {
+                        clearInterval(interval);
+                        isPlaying = false;
+                        playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                        progress = 0;
+                        progressEl.style.width = '0%';
+                        coverArt.style.animationPlayState = 'paused';
+                    }
+                }, 100);
+            } else {
+                playBtn.innerHTML = '<i class="fas fa-play"></i>';
+                coverArt.style.animationPlayState = 'paused';
+                clearInterval(interval);
+            }
+        });
+
+        progressBar.addEventListener('click', (e) => {
+            const rect = progressBar.getBoundingClientRect();
+            const percent = (e.clientX - rect.left) / rect.width * 100;
+            progress = percent;
+            progressEl.style.width = percent + '%';
+        });
+
+        // هيدر
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) header.classList.add('scrolled');
+            else header.classList.remove('scrolled');
+        });
+
+        // مودال
+        const modal = document.getElementById('inviteModal');
+        document.getElementById('addBotBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            modal.style.display = 'flex';
+            setTimeout(() => {
+                window.open('https://discord.com/oauth2/authorize?client_id=1414781652999082014&permissions=5953445332643776&integration_type=0&scope=bot', '_blank');
+                closeModal();
+            }, 1500);
+        });
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    </script>
+</body>
+</html>
